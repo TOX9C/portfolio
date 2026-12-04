@@ -21,3 +21,7 @@ npm-debug.log*
 # Temporary files
 *.tmp
 *.temp
+.DS_Store
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
