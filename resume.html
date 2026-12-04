@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdurrahman (tox9c) · Résumé</title>
+<meta name="description" content="One-page résumé of Abdurrahman (tox9c): systems, LLM infrastructure and full-stack work.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Libre Caslon Display"; src: url("assets/fonts/libre-caslon-display-400-latin.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Special Elite"; src: url("assets/fonts/special-elite-400-latin.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Caslon Text"; src: url("assets/fonts/libre-caslon-text-400-latin.woff2") format("woff2"); font-weight: 400; }
+:root { --ink: #16140f; --ink-2: #554c3e; --orange: #b3121c; --paper: #ffffff; --kraft: #12130f; }
+* { box-sizing: border-box; }
+html { background: var(--kraft); }
+body { margin: 24px auto; max-width: 820px; padding: 34px 40px 30px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font: 400 10.4pt/1.42 "Libre Caslon Text", system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 0.2em; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 auto 0; max-width: 820px; padding: 12px 4px 0; font: 600 11px/1 "Special Elite", monospace; text-transform: uppercase; letter-spacing: 0.06em; }
+.bar a { padding: 8px 12px; background: var(--paper); border: 2px solid var(--ink); text-decoration: none; }
+.bar a.pdf { background: var(--orange); color: #fff; border-color: var(--orange); }
+header { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; padding-bottom: 12px; border-bottom: 3px solid var(--ink); }
+h1 { margin: 0; font: 400 40pt/0.9 "Libre Caslon Display", sans-serif; }
+.tag { margin: 4px 0 0; font: 400 15pt/1 "Libre Caslon Display"; font-style: italic, sans-serif; }
+.contact { margin: 0; text-align: right; font: 500 8pt/1.6 "Special Elite", monospace; }
+h2 { margin: 16px 0 6px; font: 600 8pt/1 "Special Elite", monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); padding-bottom: 4px; border-bottom: 1px solid var(--ink); }
+p { margin: 0 0 6px; }
+.entry { margin: 0 0 7px; break-inside: avoid; }
+.head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.title { font: 400 13.5pt/1.1 "Libre Caslon Display", sans-serif; }
+.meta { font: 500 7.6pt/1.2 "Special Elite", monospace; color: var(--ink-2); text-align: right; }
+.entry p { margin: 1px 0 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.kv { display: grid; grid-template-columns: 82px 1fr; gap: 2px 10px; margin: 0; }
+.kv dt { font-weight: 700; }
+.kv dd { margin: 0; }
+footer { margin-top: 12px; padding-top: 6px; border-top: 1px solid var(--ink); font: 500 7.4pt/1.3 "Special Elite", monospace; color: var(--ink-2); display: flex; justify-content: space-between; }
+@media (max-width: 640px) {
+  body { margin: 12px; padding: 22px 18px; }
+  header, .cols { grid-template-columns: 1fr; }
+  .contact { text-align: left; }
+  .head { flex-direction: column; gap: 2px; }
+  .meta { text-align: left; }
+}
+@page { size: A4; margin: 10mm; }
+@media print {
+  html { background: #fff; }
+  body { margin: 0; max-width: none; border: 0; padding: 0; }
+  .bar { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="bar" role="navigation" aria-label="Résumé actions"><a href="index.html">Back to portfolio</a><a class="pdf" href="Abdurrahman-Resume.pdf" download>Download PDF</a></div>
+<header>
+  <div>
+    <h1>Abdurrahman</h1>
+    <p class="tag">tox9c · Builds systems that think.</p>
+  </div>
+  <p class="contact">
+    <a href="mailto:abdulrahmansafah@gmail.com">abdulrahmansafah@gmail.com</a><br>
+    Iraq (UTC+3) · working worldwide<br>
+    <a href="https://github.com/TOX9C">github.com/TOX9C</a> · <a href="https://www.linkedin.com/in/tox9c">linkedin.com/in/tox9c</a><br>
+    <a href="https://tox9c.github.io/portfolio/">tox9c.github.io/portfolio</a>
+  </p>
+</header>
+
+<h2>Profile</h2>
+<p>Fourth-year B.Eng in Cybersecurity &amp; Cloud Computing at Northern Technical University, Iraq, working part-time in IT at TAQA. I build native apps, LLM infrastructure and multi-agent tools, and I publish only numbers I can reproduce. Open to internships, junior roles and freelance builds.</p>
+
+<h2>Selected work</h2>
+<div class="entry">
+  <div class="head"><span class="title">Macaw: one Mac, shared by a team</span><span class="meta">Swift · ScreenCaptureKit · WebRTC · TypeScript</span></div>
+  <p>Menu-bar app that streams a Mac's screen peer-to-peer to invited viewers; one person drives, everyone sees every cursor. Server-authorized input, App Veil for confidential windows, audit log. 6 viewers verified in one session; hardware H.264 cut host CPU 5 to 8 times against VP9. Private repo, demo on request.</p>
+</div>
+<div class="entry">
+  <div class="head"><span class="title">Switchyard: personal LLM router</span><span class="meta">TypeScript · Node 24 · Fastify · SQLite · MCP</span></div>
+  <p>Routes OpenAI-style requests to the account that should serve them: 5-minute sticky sessions for prompt caching, soonest-reset-first routing, self-healing accounts, 30 days of quota history, encrypted credentials, 4 MCP media tools. Private repo, demo on request.</p>
+</div>
+<div class="entry">
+  <div class="head"><span class="title">Athenas Core: desktop IDE for parallel AI agents</span><span class="meta">Rust · Tauri 2 · Dioxus · MCP</span></div>
+  <p>Parallel agents analyse and review code in dedicated workspaces, with multi-provider LLM support. 914 Rust tests and 48 end-to-end specs, 9 tagged releases with a signed macOS build and Homebrew cask, 166 IPC commands.</p>
+</div>
+<div class="entry">
+  <div class="head"><span class="title">Football Predictor: XGBoost match model</span><span class="meta">Python · XGBoost</span></div>
+  <p>Pre-match ELO, form and head-to-head features only: 52.8% on 2,892 held-out matches against a 45.2% always-home baseline. Replaced an earlier 58.77% that leaked same-match statistics.</p>
+</div>
+<div class="entry">
+  <div class="head"><span class="title">E-Commerce and PriceHawk: deployed live</span><span class="meta">Next.js 16 · TypeScript · PostgreSQL · Prisma</span></div>
+  <p>A full store with catalog, cart, checkout and admin dashboard; and a price tracker across Amazon, Walmart, Target, Best Buy and eBay with history charts and alerts.</p>
+</div>
+<div class="entry">
+  <div class="head"><span class="title">OsSecurity, Social, CashPilot</span><span class="meta">Python · React 19 · socket.io · Express · Prisma</span></div>
+  <p>Ransomware detector using /proc I/O rates and decoy files (team build, 17 of 24 commits mine); real-time social platform over WebSockets; personal finance dashboard.</p>
+</div>
+
+<div class="cols">
+  <div>
+    <h2>Skills</h2>
+    <dl class="kv">
+      <dt>Systems</dt><dd>Swift, Rust, Tauri, WebRTC</dd>
+      <dt>Backend</dt><dd>Node.js, TypeScript, Express, Fastify, PostgreSQL, Prisma</dd>
+      <dt>Frontend</dt><dd>Next.js, React, Preact, Tailwind</dd>
+      <dt>AI / ML</dt><dd>Python, XGBoost, MCP, multi-provider LLMs</dd>
+      <dt>Infra</dt><dd>Docker, Tailscale, Pi-hole, Jellyfin</dd>
+    </dl>
+  </div>
+  <div>
+    <h2>Education &amp; work</h2>
+    <div class="entry">
+      <div class="head"><span class="title">B.Eng, Cybersecurity &amp; Cloud Computing</span><span class="meta">NTU, Iraq</span></div>
+      <p>Fourth year. University President Award, 2025, from Prof. Dr. Aliaa Abbas Ali Al-Attar, President of NTU, for academic work.</p>
+    </div>
+    <div class="entry">
+      <div class="head"><span class="title">Part-time IT, TAQA</span><span class="meta">Half-days, five days a week</span></div>
+      <p>IT support at one of the largest companies in Iraq.</p>
+    </div>
+    <h2>Homelab</h2>
+    <p>Jellyfin media server, Pi-hole DNS ad blocking and a Tailscale mesh VPN on my own home server.</p>
+  </div>
+</div>
+
+<footer><span>tox9c</span><span>Every figure links to its source at tox9c.github.io/portfolio</span></footer>
+</body>
+</html>
