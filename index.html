@@ -29,7 +29,8 @@
     <link rel="preload" href="assets/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/site.css" />
     <script>
-      // The film needs WebGL 2. Reduced motion, data saver and ?plain get the plain page; ?film asks for the film anyway.
+      // The film needs WebGL 2. Reduced motion, data saver and ?plain get the plain page; ?film asks for the film anyway,
+      // and ?film=play starts it as soon as it is ready.
       (() => {
         const gl = document.createElement('canvas').getContext('webgl2'),
           query = new URLSearchParams(location.search);
@@ -48,7 +49,7 @@
     <header>
       <a class="who" href="#top" data-go="0">tox9c</a>
       <div>
-        <button id="ride">Play it for me</button><button id="sound">Sound on</button><a href="resume.html">Résumé</a
+        <button id="ride">Play</button><button id="sound">Sound on</button><a href="resume.html">Résumé</a
         ><a href="#contact" data-go="5.9">Contact</a>
       </div>
     </header>
@@ -67,10 +68,9 @@
           <p class="big">
             I’m a software engineer in Iraq. I build native Mac apps, AI infrastructure and developer tools.
           </p>
-          <p class="live">
-            Scroll to roll the ball, press anywhere to make it jump, or <a href="?plain">read the plain version</a>.
-          </p>
-          <p class="calm"><a href="?film">Watch this page as a film</a></p>
+          <button id="play" class="play live">Play</button>
+          <p class="live">Or scroll to roll the ball yourself. <a href="?plain">Read the plain version</a></p>
+          <a class="play calm" href="?film=play">Play the film</a>
         </div>
       </section>
       <section id="macaw" style="--h: 400">

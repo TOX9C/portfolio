@@ -18,7 +18,8 @@ const INK = '#20150a',
   WHITE = '#ffffff';
 // Where the picture itself changes world, which is a touch before or after the section boundary.
 const CUTS = [1.03, 1.9, 3.01, 4.03, 5.02],
-  DARK_WORLDS = [2, 3, 5];
+  DARK_WORLDS = [2, 3, 5],
+  WAIT = 6; // seconds on the opening before the film starts by itself
 
 // One chrome ball exists in every world, wrapped in a live reflection of whichever world it is in.
 function chromeBall(worlds, size) {
@@ -125,16 +126,25 @@ async function roll() {
   const now = { u: 0, t: 0 },
     lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9 }),
     glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const ride = $('#ride');
-  let riding = false;
+  const ride = $('#ride'),
+    play = $('#play');
+  let riding = false,
+    pace = 0,
+    waiting = 0; // counts up to WAIT on the opening; null once the visitor has done anything
   const setRiding = (on) => {
+    if (on) waiting = null;
     if (on !== riding) {
       riding = on;
-      ride.textContent = on ? 'Stop' : 'Play it for me';
+      pace = 0;
+      ride.textContent = on ? 'Pause' : now.u > count - 0.1 ? 'Replay' : 'Play';
     }
   };
-  const go = (u, duration = Math.min(5, 1.4 + Math.abs(u - now.u) * 1.1)) => {
+  const takeOver = () => {
+    waiting = null;
     setRiding(false);
+  };
+  const go = (u, duration = Math.min(5, 1.4 + Math.abs(u - now.u) * 1.1)) => {
+    takeOver();
     lenis.scrollTo(scrollFor(spans, u), { duration, easing: glide });
   };
   const jump = (u) => {
@@ -160,15 +170,24 @@ async function roll() {
     if (!riding && now.u > count - 0.1) jump(0);
     setRiding(!riding);
   });
-  for (const type of ['wheel', 'touchstart', 'keydown'])
+  listen(play, 'click', () => {
+    setRiding(true);
+    paintIntro();
+    ride.focus({ preventScroll: true }); // the big button is gone, so hand its focus to Pause
+  });
+  // Scrolling or typing takes over from the film. A tap only makes the ball jump, though it does stop the countdown.
+  for (const type of ['wheel', 'touchmove', 'keydown'])
     listen(
       window,
       type,
       (e) => {
-        if (!e.target.closest?.('#ride')) setRiding(false);
+        if (!e.target.closest?.('#ride, #play')) takeOver();
       },
       { passive: true },
     );
+  listen(window, 'pointerdown', () => {
+    waiting = null;
+  });
   listen($('#sound'), 'click', (e) => {
     e.currentTarget.textContent = snd.toggle() ? 'Sound off' : 'Sound on';
   });
@@ -212,6 +231,10 @@ async function roll() {
   );
 
   // Page furniture that follows the film
+  const paintIntro = () => {
+    root.classList.toggle('intro', !riding && now.u < 0.03);
+    play.style.setProperty('--wait', clamp((waiting ?? 0) / WAIT).toFixed(3));
+  };
   const marker = $('#marker'),
     stops = $$('.track a');
   let look = -1;
@@ -380,8 +403,10 @@ async function roll() {
     before = ms;
     if (dialog.open && dialog.classList.contains('settled')) return; // nothing to see behind the demo
     now.t += dt;
+    if (waiting !== null && !dialog.open && (waiting += dt) >= WAIT) setRiding(true);
     if (riding && !dialog.open) {
-      const y = scrollY + dt * H * 0.62;
+      pace += (1 - pace) * (1 - Math.exp(-dt * 2.5));
+      const y = Math.max(scrollY + 1, scrollY + dt * H * 0.62 * pace);
       lenis.scrollTo(y, { immediate: true });
       if (y >= root.scrollHeight - innerHeight - 2) setRiding(false);
     }
@@ -392,7 +417,7 @@ async function roll() {
       matchMedia('(pointer: coarse)').matches && Math.abs(u - now.u) < 0.5
         ? now.u + (u - now.u) * (1 - Math.exp(-dt * 14))
         : u;
-    draw(dt);
+    // Drop the resolution if frames run slow. Resizing wipes the canvas, so it has to come before the draw.
     if (ms > 4000 && gap > 26 && gap < 200) {
       if (++slow > 50 && quality > 0.6) {
         quality *= 0.82;
@@ -400,6 +425,8 @@ async function roll() {
         resize(true);
       }
     } else if (slow > 0) slow -= 0.4;
+    paintIntro();
+    draw(dt);
   };
 
   // If the GPU gives up, carry on as the plain page at the same place.
@@ -408,7 +435,7 @@ async function roll() {
     events.abort();
     lenis.destroy();
     const id = sections[sceneOf(now.u)].id;
-    root.classList.remove('film', 'ready', 'you');
+    root.classList.remove('film', 'ready', 'you', 'intro');
     root.removeAttribute('style');
     document.getElementById(id).scrollIntoView();
   });
@@ -423,8 +450,17 @@ async function roll() {
     renderer.setRenderTarget(null);
   }
   const link = $$('.track a').find((a) => location.hash && a.getAttribute('href') === location.hash);
-  if (link) jump(+link.dataset.go);
+  if (link) {
+    jump(+link.dataset.go);
+    // Safari scrolls to the section itself once the page has loaded, so go back to the right moment after that.
+    if (document.readyState !== 'complete')
+      listen(window, 'load', () => setTimeout(() => jump(+link.dataset.go)), { once: true });
+  }
   now.u = lastU = progressAt(spans, scrollY);
+  // Count down only on the opening, and never for someone who asked for less motion.
+  if (now.u > 0.01 || matchMedia('(prefers-reduced-motion: reduce)').matches) waiting = null;
+  if (root.classList.contains('cued')) setRiding(true);
+  paintIntro();
   window.__film = { now, jump, worlds };
   root.classList.add('ready');
   requestAnimationFrame((ms) => {

@@ -63,6 +63,9 @@ tick();
 setInterval(tick, 15000);
 
 if (root.classList.contains('film')) {
+  // Play can be pressed while the film is still loading; it starts as soon as it can.
+  if (new URLSearchParams(location.search).get('film') === 'play') root.classList.add('cued');
+  $('#play').addEventListener('click', () => root.classList.add('cued'));
   const script = document.createElement('script');
   script.src = 'assets/js/film.js';
   script.onerror = () => root.classList.remove('film');

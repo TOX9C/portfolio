@@ -44,6 +44,7 @@ button {
   border-radius: 99px;
   padding: 0.5em 1.15em;
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 button:hover {
@@ -337,6 +338,72 @@ dialog::backdrop {
 .film:not(.ready) .track {
   opacity: 0;
 }
+/* The opening has one big Play button. It fills up while it waits, then the film starts by itself. */
+.play {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  margin-top: 0.5em;
+  padding: 0.42em 0.95em 0.46em 0.8em;
+  border-radius: 99px;
+  background: #20150a;
+  color: #fff;
+  font-size: clamp(34px, 4.2vw, 68px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.play::before {
+  content: '';
+  width: 0.68em;
+  height: 0.8em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.play::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #d9401d;
+  transform: scaleX(var(--wait, 0));
+  transform-origin: 0 50%;
+}
+.play:focus-visible {
+  outline-color: #20150a;
+  border-radius: 99px;
+}
+.film #play {
+  position: fixed;
+  left: 50%;
+  top: 66vh;
+  margin: 0;
+  translate: -50% -50%;
+}
+.film #play + p {
+  margin-top: 0.8em;
+}
+.film #play + p a {
+  white-space: nowrap;
+}
+.film.ready:not(.intro) #play {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    scale 0.35s cubic-bezier(0.6, 0, 0.9, 0.4),
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.film:not(.ready) #ride,
+.film.intro #ride {
+  display: none;
+}
 /* Until the film is ready, the name and introduction stand in for it */
 .film:not(.ready) h1 {
   position: fixed;
@@ -435,9 +502,20 @@ html:not(.film) #contact {
   header div {
     gap: 1em;
   }
-  header a[href*='resume'],
-  #sound {
+  header a[href*='resume'] {
     display: none;
+  }
+  .film #play {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    width: 100%;
+    margin: 0.4em 0 0.1em;
+    font-size: clamp(34px, 11vw, 60px);
+  }
+  .film #top .big {
+    font-size: clamp(19px, 5.7vw, 36px);
   }
   .film .track {
     right: 12px;
@@ -472,5 +550,21 @@ html:not(.film) #contact {
 @media (min-aspect-ratio: 1/1) {
   .film .cap:not(.wide) .big {
     max-width: 26vw;
+  }
+}
+/* A phone on its side has no room under the name, so Play moves to the corner */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .film #play {
+    left: auto;
+    right: var(--edge);
+    top: auto;
+    bottom: max(6vh, 20px);
+    translate: none;
+  }
+}
+/* Small phones: the last dot on the track already goes to Contact */
+@media (max-width: 385px) {
+  .film header a[href='#contact'] {
+    display: none;
   }
 }

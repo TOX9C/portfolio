@@ -19,12 +19,13 @@ The portfolio is a single camera shot. A chrome ball rolls through six 3D worlds
 - **Gabarito** is the only typeface, in weights 400 to 900. Project titles are 3D objects, and their headings stay in the HTML.
 - Captions sit bottom left. The camera frame slides aside to make room for them.
 - Everything on stage answers the visitor: letters hop, traffic jumps, blocks part, the sea ripples, and pressing anywhere makes the ball jump.
+- The opening is one big Play button over the live scene. It fills for six seconds, then the film starts by itself. Scrolling, pressing or typing cancels that, and reduced motion never counts down.
 - Sound is off until asked for.
 - Demos open as an iris from wherever the ball is.
 
 ## The plain page
 
-The same HTML without the `film` class. It is what visitors get with reduced motion, data saver, no WebGL 2, no JavaScript, or `?plain`. `?film` asks for the film anyway. Every fact and link has to read properly here first.
+The same HTML without the `film` class. It is what visitors get with reduced motion, data saver, no WebGL 2, no JavaScript, or `?plain`. `?film` asks for the film anyway, and its own big Play button (`?film=play`) starts it straight away. Every fact and link has to read properly here first.
 
 ## Code
 

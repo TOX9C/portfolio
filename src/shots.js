@@ -10,7 +10,8 @@ export function cameraScript({ portrait, nameWidth, ballAt }) {
       0,
       () => {
         const d = (nameWidth * 0.57) / (Math.tan((19 * Math.PI) / 180) * 1.6 * (portrait ? 0.6 : 1));
-        return portrait ? [0, 6.6, d, 0, 4, 0, 38] : [0, 4.4, d, 0, 1.6, 0, 38];
+        // On tall screens the name sits high in the frame, clear of the Play button.
+        return portrait ? [0, 7.2, d, 0, -2.2, 0, 38] : [0, 4.4, d, 0, 1.6, 0, 38];
       },
     ],
     [
