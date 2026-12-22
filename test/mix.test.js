@@ -6,7 +6,7 @@ import { BEATS } from '../src/beats.js';
 const level = (u, name, rest) => mixAt(u, rest)[LAYERS.indexOf(name)];
 
 test('every moment has a level for every layer, and something always plays', () => {
-  for (let u = -0.1; u <= 6.1; u += 0.01) {
+  for (let u = -1.1; u <= 6.1; u += 0.01) {
     const mix = mixAt(u);
     assert.equal(mix.length, LAYERS.length);
     assert.ok(mix.every((v) => v >= 0 && v <= 1.3));
@@ -15,7 +15,7 @@ test('every moment has a level for every layer, and something always plays', () 
 });
 
 test('levels move smoothly, so scrolling never makes the music jump', () => {
-  for (let u = 0; u < 6; u += 0.005)
+  for (let u = -1; u < 6; u += 0.005)
     mixAt(u).forEach((v, i) => assert.ok(Math.abs(v - mixAt(u + 0.005)[i]) < 0.08, `${LAYERS[i]} at ${u}`));
 });
 

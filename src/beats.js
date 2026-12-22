@@ -1,5 +1,8 @@
 // Moments the ball meets something: [progress, camera shake, sound, which take]. The times come from the ball's own path.
 export const BEATS = [
+  [-0.94, 0, 'blocks'], // the tiles give way
+  [-0.22, 0.7, 'land'], // the ball reaches the ground
+  [-0.07, 0, 'tap'],
   [0.42, 1, 'strike'],
   [0.925, 0, 'hole', 0],
   [1.16, 0.35, 'catch'], // Apollo catches it

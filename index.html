@@ -29,16 +29,16 @@
     <link rel="preload" href="assets/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/site.css" />
     <script>
-      // The film needs WebGL 2. Reduced motion, data saver and ?plain get the plain page; ?film asks for the film anyway,
-      // and ?film=play starts it as soon as it is ready.
+      // The film needs WebGL 2. Data saver and ?plain get the plain page; ?film asks for the film anyway, and ?film=play
+      // starts it as soon as it is ready. With reduced motion the opening picture stays still until the visitor plays it.
       (() => {
         const gl = document.createElement('canvas').getContext('webgl2'),
           query = new URLSearchParams(location.search);
         if (!gl) return;
         gl.getExtension('WEBGL_lose_context')?.loseContext();
-        const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
         document.documentElement.classList.add('can-film');
-        if (!query.has('plain') && (!quiet || query.has('film'))) document.documentElement.classList.add('film');
+        if (!query.has('plain') && (!navigator.connection?.saveData || query.has('film')))
+          document.documentElement.classList.add('film');
       })();
     </script>
     <script src="assets/js/site.js" defer></script>
@@ -62,14 +62,18 @@
       ><a href="#contact" data-go="5.9"><span>Contact</span></a>
     </nav>
     <main>
+      <section id="cover" style="--h: 260">
+        <div class="ask">
+          <button id="play" class="play">Scroll or press to play</button>
+          <a class="still" href="?plain">Read it without motion</a>
+        </div>
+      </section>
       <section id="top" style="--h: 340">
         <h1>Abdurrahman</h1>
-        <div class="cap wide" data-a="-1" data-b=".09" data-side="none">
+        <div class="cap wide" data-a="-.09" data-b=".09" data-side="none">
           <p class="big">
             I’m a software engineer in Iraq. I build native Mac apps, AI infrastructure and developer tools.
           </p>
-          <button id="play" class="play live">Play</button>
-          <p class="live">Or scroll to roll the ball yourself. <a href="?plain">Read the plain version</a></p>
           <a class="play calm" href="?film=play">Play the film</a>
         </div>
       </section>
