@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: static HTML, CSS and vanilla JS with no build step, served from GitHub Pages at tox9c.github.io/portfolio. Chosen because the site is one person's work record, it must load fast on slow connections, and the current deploy already works this way.
+Static HTML, CSS and vanilla JS served from GitHub Pages at tox9c.github.io/portfolio. The film on the home page is written in `src/` with three.js and bundled by esbuild into `assets/js/`, which is committed, so the deploy itself still has no build step. Visitors without WebGL 2, or who prefer reduced motion or save data, get a plain page that does not download the film.
 
 ## Users
 
@@ -32,7 +32,7 @@ Visitors arrive from a CV link, GitHub profile, X or a direct message. Many open
 - Nine projects. Featured: Macaw, Switchyard, Athenas Core. Archive: E-Commerce, Social, CashPilot, PriceHawk, OsSecurity, Football Predictor.
 - Macaw and Switchyard repos are private: show "private repo, demo on request", never a source link.
 - Keep: homelab (Jellyfin, Pi-hole, Tailscale), résumé page, live Baghdad clock.
-- Dropped: live GitHub commit counts, Spotify, interactive terminal, 3D atlas.
+- Dropped: live GitHub commit counts, Spotify, interactive terminal, 3D atlas (the voxel map; the film replaced it).
 
 ## Brand Commitments
 
