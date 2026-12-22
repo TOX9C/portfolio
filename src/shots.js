@@ -4,14 +4,27 @@ import { HELIX } from './worlds/spiral.js';
 // The camera script. Each entry is [start, blend, shot], where shot(u, ball) returns
 // [camera x, y, z, target x, y, z, field of view]. Every shot fades in over the one before, so the take never cuts.
 export function cameraScript({ portrait, nameWidth, ballAt }) {
+  const d = (nameWidth * 0.57) / (Math.tan((19 * Math.PI) / 180) * 1.6 * (portrait ? 0.6 : 1)),
+    // On tall screens the name sits high in the frame, clear of the words under it.
+    name = portrait ? [0, 7.2, d, 0, -2.2, 0, 38] : [0, 4.4, d, 0, 1.6, 0, 38],
+    rest = ballAt(-1);
   const shots = [
+    // The opening looks down on the tiles. Then the camera falls straight through them and lifts its eyes to the name.
     [
+      -1,
       0,
-      0,
-      () => {
-        const d = (nameWidth * 0.57) / (Math.tan((19 * Math.PI) / 180) * 1.6 * (portrait ? 0.6 : 1));
-        // On tall screens the name sits high in the frame, clear of the Play button.
-        return portrait ? [0, 7.2, d, 0, -2.2, 0, 38] : [0, 4.4, d, 0, 1.6, 0, 38];
+      (u, b) => {
+        const fall = smooth(seg(u, -0.93, -0.05)),
+          look = smooth(seg(u, -0.56, -0.05));
+        return [
+          mix(rest.x, name[0], fall),
+          mix(rest.y + 31, name[1], fall),
+          mix(rest.z + 16, name[2], fall),
+          mix(rest.x, name[3], look),
+          mix(b.y, name[4], look),
+          mix(rest.z, name[5], look),
+          name[6],
+        ];
       },
     ],
     [

@@ -1,23 +1,15 @@
 import * as C from 'cannon-es';
 import { THREE, V, clamp, mix, seg, smooth, rng, paint, word, world } from '../kit.js';
+import { tileSky } from './tiles.js';
 
 const WHITE = 0xffffff,
   M = new THREE.Matrix4();
 
 // The name, as bowling pins. The strike is simulated once, recorded, and scrubbed by the scroll.
-const bounce = (x) => {
-  const n = 7.5625,
-    d = 2.75;
-  return x < 1 / d
-    ? n * x * x
-    : x < 2 / d
-      ? n * (x -= 1.5 / d) * x + 0.75
-      : x < 2.5 / d
-        ? n * (x -= 2.25 / d) * x + 0.9375
-        : n * (x -= 2.625 / d) * x + 0.984375;
-};
+// Before that, from -1 to 0, everything falls out of the tiled sky: tiles, letters and ball.
+const SKY = 58;
 
-export function nameWorld(r, portrait) {
+export function nameWorld(r, portrait, calm) {
   const w = world(r, {
       bg: '#ffb20f',
       floorY: 0,
@@ -115,13 +107,24 @@ export function nameWorld(r, portrait) {
         : u < 0.74
           ? mix(0.42, 1.15, seg(u, 0.5, 0.74))
           : mix(1.15, 4.1, smooth(seg(u, 0.74, 0.97)));
+  const start = V(portrait ? 1.4 : 4.6, 1, portrait ? 17 : 25),
+    sky = tileSky(w.scene, { x: start.x, z: start.z, height: SKY }),
+    // How far each letter still is above its place, landing one after another from the middle out.
+    order = all.map((l) => Math.abs(l.position.x) / (w.nameW / 2)),
+    above = (u, i) => {
+      const lands = -0.2 + order[i] * 0.13,
+        k = seg(u, -0.9, lands),
+        hop = seg(u, lands, lands + 0.07);
+      return (1 - k * k) * 46 + Math.sin(hop * Math.PI) * 1.1;
+    };
   // dust kicked up along the lane
   const bits = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16, 0), paint(WHITE), 90),
     br = rng(9),
     bd = Array.from({ length: 90 }, () => [(br() - 0.5) * 20, br() * 16 + 4, -br() * 22 - 2, br() * 0.3]);
   bits.castShadow = true;
   w.scene.add(bits);
-  w.update = (u) => {
+  w.update = (u, t) => {
+    sky.update(u, calm ? null : t);
     const s = simAt(u),
       f = Math.min(N - 1.001, s / dt),
       i0 = Math.floor(f),
@@ -133,6 +136,11 @@ export function nameWorld(r, portrait) {
       q0.set(rec[a + 3], rec[a + 4], rec[a + 5], rec[a + 6]);
       q1.set(rec[b + 3], rec[b + 4], rec[b + 5], rec[b + 6]);
       l.quaternion.slerpQuaternions(q0, q1, k);
+      if (u < 0) {
+        const h = above(u, i);
+        l.position.y += h;
+        l.rotation.set(h * 0.012, 0, h * 0.011 * (i % 2 ? 1 : -1));
+      }
     });
     bd.forEach(([x, y, z, d], i) => {
       const t = Math.max(0, s - d),
@@ -143,40 +151,35 @@ export function nameWorld(r, portrait) {
     });
     bits.instanceMatrix.needsUpdate = true;
   };
+  // The ball is a jewel in the middle of the picture, and is its usual size by the time it lands.
+  w.ballSize = (u) => mix(1.75, 1, seg(u, -0.94, -0.22));
   w.ball = (u) => {
-    if (u < 0.42)
+    if (u < 0) {
+      // Rests on the middle star, drops, and bounces twice.
+      const k = seg(u, -0.94, -0.22),
+        hop = seg(u, -0.22, -0.07),
+        skip = seg(u, -0.07, -0.01);
       return V(
-        (portrait ? 1.4 : 4.6) * Math.pow(1 - seg(u, 0.02, 0.36), 2),
-        1,
-        mix(portrait ? 17 : 25, 1.6, Math.pow(seg(u, 0.02, 0.42), 1.7)),
+        start.x,
+        mix(sky.top + w.ballSize(u), 1, k * k) + Math.sin(hop * Math.PI) * 4.2 + Math.sin(skip * Math.PI) * 0.7,
+        start.z,
       );
+    }
+    if (u < 0.42)
+      return V(start.x * Math.pow(1 - seg(u, 0.02, 0.36), 2), 1, mix(start.z, 1.6, Math.pow(seg(u, 0.02, 0.42), 1.7)));
     if (u < 0.74) return V(0, 1, mix(1.6, -9, seg(u, 0.42, 0.74)));
     if (u < 0.92) return V(0, 1, mix(-9, -34, smooth(seg(u, 0.74, 0.92)) * 0.55 + seg(u, 0.74, 0.92) * 0.45));
     const t = seg(u, 0.92, 1);
     return V(0, 1 - 9 * t * t, mix(-34, -36, Math.min(1, t * 1.6)));
   };
 
-  // Idle life: the letters drop in, hop under the cursor, and pass a wave along if nobody scrolls.
+  // Idle life: the tiles lift under the cursor, and the letters hop under it and pass a wave along if nobody scrolls.
   const hops = new Map();
-  let born = null,
-    quiet = 0;
-  w.touch = ({ hit, moved, t, u, note }) => {
-    born ??= t;
-    const e = t - born;
-    w.lift = 0;
-    if (u > 0.42) return;
-    const fall = clamp((e - 0.35) / 1.35);
-    w.lift = (1 - bounce(fall)) * 15;
-    if (e < 2.4) {
-      all.forEach((l, i) => {
-        const k = clamp((e - 0.1 - i * 0.055) / 0.75),
-          c = 1 - Math.pow(1 - k, 3);
-        l.position.y += (1 - c) * 16 + Math.sin(k * Math.PI) * (1 - k) * 2.6;
-        l.rotation.z = (1 - c) * 0.5 * (i % 2 ? 1 : -1);
-      });
-      quiet = t;
-      return;
-    }
+  let quiet = 0;
+  w.touch = ({ ray, on, mouse, hit, moved, t, u, note }) => {
+    if (u < 0) sky.touch(on && mouse ? ray : null);
+    if (u < -0.01) quiet = t;
+    if (u < -0.01 || u > 0.42) return;
     if (moved && u < 0.36) {
       quiet = t;
       const l = hit(all);
@@ -192,7 +195,7 @@ export function nameWorld(r, portrait) {
         l.rotation.y = smooth(k) * Math.PI * 2;
       }
     }
-    if (u < 0.06 && t - quiet > 3)
+    if (!calm && u < 0.06 && t - quiet > 3)
       all.forEach((l, i) => {
         const k = (((t - quiet - 3) % 5) - i * 0.06) / 0.5;
         if (k > 0 && k < 1) l.position.y += Math.sin(k * Math.PI) * 1.1;

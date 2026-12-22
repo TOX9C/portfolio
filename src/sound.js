@@ -186,7 +186,7 @@ export function sounds(ready, failed) {
         });
       }
       if (!roller) return;
-      const airborne = (u > 0.93 && u < 1.16) || (u > 1.84 && u < 2.03) || (u > 2.94 && u < 3.08) || u > 5.02,
+      const airborne = u < 0 || (u > 0.93 && u < 1.16) || (u > 1.84 && u < 2.03) || (u > 2.94 && u < 3.08) || u > 5.02,
         pace = airborne ? 0 : Math.min(1, speed * 3.2);
       if (Math.abs(pace - rolled) > 0.02 || (!pace && rolled)) {
         rolled = pace;

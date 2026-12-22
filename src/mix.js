@@ -3,6 +3,8 @@
 export const LAYERS = ['bass', 'shaker', 'drums', 'lead', 'pulse', 'keys', 'sun', 'glow'];
 const SCORE = [
   // progress, then a level per layer
+  [-1, 0.15, 0, 0, 0.4, 0, 0.5, 0, 0.8], // the tiles and the fall: strings, expectant
+  [-0.25, 0.3, 0, 0, 0.65, 0, 0.4, 0, 0.7],
   [0, 0.5, 0, 0, 0.85, 0, 0.2, 0, 0.1], // the name: marimba and bass, curious
   [0.38, 0.6, 0.4, 0, 0.9, 0, 0.25, 0, 0.1],
   [0.45, 1, 0.9, 0.85, 0.9, 0, 0.6, 0, 0.1], // the strike brings the drums in
