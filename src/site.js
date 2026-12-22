@@ -65,7 +65,17 @@ setInterval(tick, 15000);
 if (root.classList.contains('film')) {
   // Play can be pressed while the film is still loading; it starts as soon as it can.
   if (new URLSearchParams(location.search).get('film') === 'play') root.classList.add('cued');
-  $('#play').addEventListener('click', () => root.classList.add('cued'));
+  $('#play').addEventListener('click', () => {
+    if (root.classList.contains('ready')) return;
+    root.classList.add('cued');
+    // Browsers only allow sound that starts inside a press, so open it now and let the film take over.
+    try {
+      window.__audio ??= new AudioContext({ sampleRate: 44100 });
+      window.__audio.resume().catch(() => {});
+    } catch {
+      // No sound here; the film still plays.
+    }
+  });
   const script = document.createElement('script');
   script.src = 'assets/js/film.js';
   script.onerror = () => root.classList.remove('film');

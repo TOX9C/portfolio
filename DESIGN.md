@@ -20,7 +20,7 @@ The portfolio is a single camera shot. A chrome ball rolls through six 3D worlds
 - Captions sit bottom left. The camera frame slides aside to make room for them.
 - Everything on stage answers the visitor: letters hop, traffic jumps, blocks part, the sea ripples, and pressing anywhere makes the ball jump.
 - The opening is one big Play button over the live scene. It fills for six seconds, then the film starts by itself. Scrolling, pressing or typing cancels that, and reduced motion never counts down.
-- Sound is off until asked for.
+- Sound is off until someone presses Play or Sound on. One piece in D major plays throughout, in eight layers that `src/mix.js` blends by scroll position, so each world has its own arrangement. It thins out when nothing moves. Hits are timed to the ball's path in `src/beats.js`.
 - Demos open as an iris from wherever the ball is.
 
 ## The plain page
@@ -36,6 +36,8 @@ The same HTML without the `film` class. It is what visitors get with reduced mot
 | `src/shots.js` | The camera script |
 | `src/timeline.js` | Scroll position to film progress |
 | `src/beats.js` | Impacts that drive sound and camera shake |
+| `src/mix.js`, `src/sound.js` | The arrangement per scene, and the player |
+| `tools/audio/` | The score and the script that renders `assets/audio/` |
 | `src/worlds/` | One file per world. Each exports `update(u, t)`, `ball(u)` and `touch(input)` |
 | `src/letters.json` | Gabarito Black outlines for the 3D lettering |
 

@@ -84,7 +84,7 @@ async function roll() {
     view = new THREE.Matrix4(),
     aim = V(0, 0, 0),
     onScreen = V(0, 0, 0);
-  const snd = sounds();
+  const snd = sounds(window.__audio, () => labelSound());
 
   const sceneOf = (u) => Math.max(0, Math.min(count - 1, Math.floor(u)));
   const ballAt = (u) => {
@@ -170,7 +170,13 @@ async function roll() {
     if (!riding && now.u > count - 0.1) jump(0);
     setRiding(!riding);
   });
+  const soundButton = $('#sound'),
+    labelSound = () => {
+      soundButton.textContent = snd.on ? 'Sound off' : 'Sound on';
+    };
   listen(play, 'click', () => {
+    if (!snd.muted) snd.start(); // a film you press play on has sound
+    labelSound();
     setRiding(true);
     paintIntro();
     ride.focus({ preventScroll: true }); // the big button is gone, so hand its focus to Pause
@@ -188,9 +194,11 @@ async function roll() {
   listen(window, 'pointerdown', () => {
     waiting = null;
   });
-  listen($('#sound'), 'click', (e) => {
-    e.currentTarget.textContent = snd.toggle() ? 'Sound off' : 'Sound on';
+  listen(soundButton, 'click', () => {
+    snd.toggle();
+    labelSound();
   });
+  listen(document, 'visibilitychange', () => snd.hide(document.hidden));
   listen(window, 'resize', resize);
   listen(matchMedia('(max-aspect-ratio: 9/10)'), 'change', () => location.reload()); // the name is built differently for tall screens
   // Tabbing to a link that is off stage takes the film to its scene.
@@ -293,12 +301,11 @@ async function roll() {
       scene = sceneOf(u);
     paintPage(u);
     tick++;
-    for (const [, k] of crossed(BEATS, lastU, u)) {
-      const hit = k * clamp(speed * 2.5);
-      shake = Math.min(1, shake + hit);
-      snd.thump(hit);
+    for (const [, k, sound, take] of crossed(BEATS, lastU, u)) {
+      shake = Math.min(1, shake + k * clamp(speed * 2.5));
+      snd.hit(sound, speed, take);
     }
-    snd.drive(speed);
+    snd.follow(u, speed, dt);
     lastU = u;
     shake = Math.max(0, shake - dt * 1.7);
     rush += (Math.min(9, speed * 10) - rush) * (1 - Math.exp(-dt * 5));
@@ -310,7 +317,7 @@ async function roll() {
     else if (!landed) {
       landed = true;
       shake = Math.min(1, shake + 0.28);
-      snd.thump(0.5);
+      snd.tap();
       if (scene === 5) worlds[5].poke(ball.x, ball.z, 2.2);
     }
     if (scene === 0) ball.y += worlds[0].lift || 0;
@@ -401,6 +408,7 @@ async function roll() {
     const gap = ms - before,
       dt = Math.min(0.05, gap / 1000);
     before = ms;
+    snd.duck(dialog.open);
     if (dialog.open && dialog.classList.contains('settled')) return; // nothing to see behind the demo
     now.t += dt;
     if (waiting !== null && !dialog.open && (waiting += dt) >= WAIT) setRiding(true);
@@ -432,6 +440,7 @@ async function roll() {
   // If the GPU gives up, carry on as the plain page at the same place.
   listen(canvas, 'webglcontextlost', () => {
     running = false;
+    snd.stop();
     events.abort();
     lenis.destroy();
     const id = sections[sceneOf(now.u)].id;
@@ -460,8 +469,10 @@ async function roll() {
   // Count down only on the opening, and never for someone who asked for less motion.
   if (now.u > 0.01 || matchMedia('(prefers-reduced-motion: reduce)').matches) waiting = null;
   if (root.classList.contains('cued')) setRiding(true);
+  if (window.__audio) snd.start(); // Play was pressed while this was loading
+  labelSound();
   paintIntro();
-  window.__film = { now, jump, worlds };
+  window.__film = { now, jump, worlds, snd };
   root.classList.add('ready');
   requestAnimationFrame((ms) => {
     before = ms;
