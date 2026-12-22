@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { THREE, V, clamp, mix, portalUniforms } from './kit.js';
+import { THREE, V, clamp, ease, mix, portalUniforms } from './kit.js';
 import { nameWorld } from './worlds/name.js';
 import { macawWorld } from './worlds/macaw.js';
 import { yardWorld } from './worlds/yard.js';
@@ -19,7 +19,7 @@ const INK = '#20150a',
 // Where the picture itself changes world, which is a touch before or after the section boundary.
 const CUTS = [1.03, 1.9, 3.01, 4.03, 5.02],
   DARK_WORLDS = [2, 3, 5],
-  WAIT = 6; // seconds on the opening before the film starts by itself
+  OPENING = -1; // the tiled picture comes before the first world, so progress starts below zero
 
 // One chrome ball exists in every world, wrapped in a live reflection of whichever world it is in.
 function chromeBall(worlds, size) {
@@ -66,9 +66,10 @@ async function roll() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
-  const portrait = innerWidth / innerHeight < 0.9;
+  const portrait = innerWidth / innerHeight < 0.9,
+    calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // nothing moves until this visitor moves it
   const worlds = [
-    nameWorld(renderer, portrait),
+    nameWorld(renderer, portrait, calm),
     macawWorld(renderer),
     yardWorld(renderer),
     athenasWorld(renderer),
@@ -101,8 +102,11 @@ async function roll() {
     quality = 1,
     spans = [];
   const measure = () => {
-    spans = sections.map((s, i) => [s.offsetTop, i < count - 1 ? s.offsetHeight : s.offsetHeight - innerHeight]);
+    const last = sections.length - 1;
+    spans = sections.map((s, i) => [s.offsetTop, i < last ? s.offsetHeight : s.offsetHeight - innerHeight]);
   };
+  const scrolled = () => progressAt(spans, scrollY) + OPENING,
+    topOf = (u) => scrollFor(spans, u - OPENING);
   const resize = (force) => {
     measure();
     const w = innerWidth,
@@ -123,33 +127,31 @@ async function roll() {
   resize(true);
 
   // Scroll, navigation and autoplay
-  const now = { u: 0, t: 0 },
+  const now = { u: OPENING, t: 0 },
     lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9 }),
     glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const ride = $('#ride'),
-    play = $('#play');
+  const ride = $('#ride');
   let riding = false,
     pace = 0,
-    waiting = 0; // counts up to WAIT on the opening; null once the visitor has done anything
+    still = 0,
+    heading = 1,
+    handOver = false,
+    held = false; // a finger is on the screen
   const setRiding = (on) => {
-    if (on) waiting = null;
     if (on !== riding) {
       riding = on;
       pace = 0;
       ride.textContent = on ? 'Pause' : now.u > count - 0.1 ? 'Replay' : 'Play';
     }
   };
-  const takeOver = () => {
-    waiting = null;
-    setRiding(false);
-  };
+  const takeOver = () => setRiding(false);
   const go = (u, duration = Math.min(5, 1.4 + Math.abs(u - now.u) * 1.1)) => {
     takeOver();
-    lenis.scrollTo(scrollFor(spans, u), { duration, easing: glide });
+    lenis.scrollTo(topOf(u), { duration, easing: glide });
   };
   const jump = (u) => {
     now.u = u;
-    lenis.scrollTo(scrollFor(spans, u), { immediate: true, force: true });
+    lenis.scrollTo(topOf(u), { immediate: true, force: true });
   };
 
   const captions = $$('.cap').map((el) => ({
@@ -167,21 +169,26 @@ async function roll() {
       go(+a.dataset.go);
     });
   listen(ride, 'click', () => {
-    if (!riding && now.u > count - 0.1) jump(0);
+    if (!riding && now.u > count - 0.1) jump(OPENING);
     setRiding(!riding);
   });
   const soundButton = $('#sound'),
     labelSound = () => {
       soundButton.textContent = snd.on ? 'Sound off' : 'Sound on';
     };
-  listen(play, 'click', () => {
+  // On the opening, pressing anywhere plays.
+  listen($('#cover'), 'click', () => {
+    if (!root.classList.contains('intro')) return;
     if (!snd.muted) snd.start(); // a film you press play on has sound
     labelSound();
     setRiding(true);
     paintIntro();
-    ride.focus({ preventScroll: true }); // the big button is gone, so hand its focus to Pause
+    if (document.activeElement === $('#play')) {
+      $('#play').blur();
+      handOver = true; // the button is gone, so Pause gets its focus once the menu appears
+    }
   });
-  // Scrolling or typing takes over from the film. A tap only makes the ball jump, though it does stop the countdown.
+  // Scrolling or typing takes over from the film. A tap only makes the ball jump.
   for (const type of ['wheel', 'touchmove', 'keydown'])
     listen(
       window,
@@ -191,9 +198,8 @@ async function roll() {
       },
       { passive: true },
     );
-  listen(window, 'pointerdown', () => {
-    waiting = null;
-  });
+  for (const type of ['touchstart', 'touchend', 'touchcancel'])
+    listen(window, type, (e) => (held = e.touches.length > 0), { passive: true });
   listen(soundButton, 'click', () => {
     snd.toggle();
     labelSound();
@@ -229,7 +235,7 @@ async function roll() {
     (e) => {
       root.style.setProperty('--bx', (onScreen.x * 50 + 50).toFixed(1) + '%');
       root.style.setProperty('--by', (50 - onScreen.y * 50).toFixed(1) + '%');
-      if (!e.target.closest('a,button,dialog,.cap.on') && landed) {
+      if (now.u >= 0 && !e.target.closest('a,button,dialog,.cap.on') && landed) {
         hopped = now.t;
         landed = false;
         snd.note(4);
@@ -240,8 +246,12 @@ async function roll() {
 
   // Page furniture that follows the film
   const paintIntro = () => {
-    root.classList.toggle('intro', !riding && now.u < 0.03);
-    play.style.setProperty('--wait', clamp((waiting ?? 0) / WAIT).toFixed(3));
+    root.classList.toggle('intro', !riding && now.u < OPENING + 0.02);
+    root.classList.toggle('sky', now.u < -0.16);
+    if (handOver && now.u >= -0.16) {
+      handOver = false;
+      if (document.activeElement === document.body) ride.focus({ preventScroll: true });
+    }
   };
   const marker = $('#marker'),
     stops = $$('.track a');
@@ -264,7 +274,7 @@ async function roll() {
         c.el.classList.toggle('on', on);
       }
     }
-    marker.style.transform = `translateY(${(u / count) * 100}%)`;
+    marker.style.transform = `translateY(${(Math.max(0, u) / count) * 100}%)`;
   };
 
   let shift = 0,
@@ -277,6 +287,7 @@ async function roll() {
       m = balls[i];
     w.update(u - i, t);
     m.position.copy(ball);
+    m.scale.setScalar(w.ballSize?.(u - i) ?? 1);
     m.visible = !w.ballOn || w.ballOn(u - i);
     w.aim(aim.set(target[3], target[4], target[5]).lerp(ball, 0.5));
   };
@@ -320,14 +331,13 @@ async function roll() {
       snd.tap();
       if (scene === 5) worlds[5].poke(ball.x, ball.z, 2.2);
     }
-    if (scene === 0) ball.y += worlds[0].lift || 0;
 
     // Camera: the script first, then your cursor leans it, speed widens it, impacts shake it, and it slides aside for the caption.
     ptr.sx += (ptr.x - ptr.sx) * 0.05;
     ptr.sy += (ptr.y - ptr.sy) * 0.05;
     const seam = Math.min(...[1, 2, 3, 4, 5].map((k) => Math.abs(u - k - 0.03))),
-      lean = clamp(seam * 9) * 1.5,
-      jolt = shake * shake * 0.55;
+      lean = calm ? 0 : clamp(seam * 9) * 1.5,
+      jolt = calm ? 0 : shake * shake * 0.55;
     cam.position.set(shot[0], shot[1], shot[2]);
     cam.lookAt(shot[3], shot[4], shot[5]);
     cam.translateX(ptr.sx * lean);
@@ -411,20 +421,29 @@ async function roll() {
     snd.duck(dialog.open);
     if (dialog.open && dialog.classList.contains('settled')) return; // nothing to see behind the demo
     now.t += dt;
-    if (waiting !== null && !dialog.open && (waiting += dt) >= WAIT) setRiding(true);
     if (riding && !dialog.open) {
       pace += (1 - pace) * (1 - Math.exp(-dt * 2.5));
-      const y = Math.max(scrollY + 1, scrollY + dt * H * 0.62 * pace);
+      // Linger where the camera lands, long enough to read the introduction.
+      const linger = ease(now.u, -0.1, -0.03) * (1 - ease(now.u, 0.05, 0.1)),
+        y = scrollY + Math.max(1, dt * H * 0.62 * pace * mix(1, 0.17, linger));
       lenis.scrollTo(y, { immediate: true });
       if (y >= root.scrollHeight - innerHeight - 2) setRiding(false);
     }
     lenis.raf(ms);
-    const u = progressAt(spans, scrollY);
+    const u = scrolled();
     // Touch scrolling arrives in steps, so ease towards it.
     now.u =
       matchMedia('(pointer: coarse)').matches && Math.abs(u - now.u) < 0.5
         ? now.u + (u - now.u) * (1 - Math.exp(-dt * 14))
         : u;
+    // Nobody is left hanging halfway down: if scrolling stops during the fall, finish it.
+    const moved = now.u - lastU;
+    if (moved) heading = Math.sign(moved);
+    still = moved || held || riding || dialog.open ? 0 : still + dt;
+    if (still > 0.3 && now.u > OPENING + 0.01 && now.u < -0.01) {
+      still = -9;
+      go(heading > 0 ? 0 : OPENING, 1 + Math.abs((heading > 0 ? 0 : OPENING) - now.u) * 2.2);
+    }
     // Drop the resolution if frames run slow. Resizing wipes the canvas, so it has to come before the draw.
     if (ms > 4000 && gap > 26 && gap < 200) {
       if (++slow > 50 && quality > 0.6) {
@@ -443,7 +462,7 @@ async function roll() {
     snd.stop();
     events.abort();
     lenis.destroy();
-    const id = sections[sceneOf(now.u)].id;
+    const id = sections[sceneOf(now.u) + 1].id;
     root.classList.remove('film', 'ready', 'you', 'intro');
     root.removeAttribute('style');
     document.getElementById(id).scrollIntoView();
@@ -465,14 +484,13 @@ async function roll() {
     if (document.readyState !== 'complete')
       listen(window, 'load', () => setTimeout(() => jump(+link.dataset.go)), { once: true });
   }
-  now.u = lastU = progressAt(spans, scrollY);
-  // Count down only on the opening, and never for someone who asked for less motion.
-  if (now.u > 0.01 || matchMedia('(prefers-reduced-motion: reduce)').matches) waiting = null;
+  now.u = lastU = scrolled();
   if (root.classList.contains('cued')) setRiding(true);
   if (window.__audio) snd.start(); // Play was pressed while this was loading
   labelSound();
   paintIntro();
   window.__film = { now, jump, worlds, snd };
+  draw(0.016);
   root.classList.add('ready');
   requestAnimationFrame((ms) => {
     before = ms;

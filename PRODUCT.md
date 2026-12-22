@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Static HTML, CSS and vanilla JS served from GitHub Pages at tox9c.github.io/portfolio. The film on the home page is written in `src/` with three.js and bundled by esbuild into `assets/js/`, which is committed, so the deploy itself still has no build step. Visitors without WebGL 2, or who prefer reduced motion or save data, get a plain page that does not download the film.
+Static HTML, CSS and vanilla JS served from GitHub Pages at tox9c.github.io/portfolio. The film on the home page is written in `src/` with three.js and bundled by esbuild into `assets/js/`, which is committed, so the deploy itself still has no build step. Visitors without WebGL 2, or who save data, get a plain page that does not download the film. With reduced motion the film waits as a still picture and offers the plain page.
 
 ## Users
 
