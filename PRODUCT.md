@@ -38,7 +38,7 @@ Visitors arrive from a CV link, GitHub profile, X or a direct message. Many open
 
 - Name: Abdurrahman, handle tox9c (GitHub TOX9C).
 - Tagline in use: "Builds systems that think."
-- Links: github.com/TOX9C, linkedin.com/in/tox9c, x.com/tox9c, discord.com/users/tox9c_, abdulrahmansafah@gmail.com.
+- Links: github.com/TOX9C, linkedin.com/in/tox9c, x.com/tox9c, discord.com/users/tox9c_, abdalrumanm7@gmail.com.
 - Status: open to internships and junior roles.
 
 ## Evidence on Hand
